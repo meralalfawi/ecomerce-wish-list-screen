@@ -1,0 +1,2 @@
+import {apiClient} from '../../../../core/network/apiClient';
+export class CartRemoteDataSource{async get(){return (await apiClient.get('/cart')).data.data;}async add(id:string){return (await apiClient.post('/cart',{productId:id})).data.data;}async update(id:string,count:number){return (await apiClient.put(`/cart/${id}`,{count:String(count)})).data.data;}async remove(id:string){return (await apiClient.delete(`/cart/${id}`)).data.data;}}

@@ -1,0 +1,11 @@
+import {createAsyncThunk,createSlice} from '@reduxjs/toolkit';
+import {Cart} from '../../domain/entities/Cart';
+import {CartRepositoryImpl} from '../../data/repositories/CartRepositoryImpl';
+import {GetCart,AddToCart,UpdateCartItem,RemoveCartItem} from '../../domain/usecases/CartUseCases';
+const repo=()=>new CartRepositoryImpl();
+export const fetchCart=createAsyncThunk<Cart>('cart/fetch',()=>new GetCart(repo()).execute());
+export const addCart=createAsyncThunk<Cart,string>('cart/add',id=>new AddToCart(repo()).execute(id));
+export const updateCart=createAsyncThunk<Cart,{id:string,count:number}>('cart/update',x=>new UpdateCartItem(repo()).execute(x.id,x.count));
+export const removeCart=createAsyncThunk<Cart,string>('cart/remove',id=>new RemoveCartItem(repo()).execute(id));
+const slice=createSlice({name:'cart',initialState:{data:null as Cart|null,loading:false,error:null as string|null},reducers:{},extraReducers:b=>b.addCase(fetchCart.pending,s=>{s.loading=true;s.error=null;}).addCase(fetchCart.fulfilled,(s,a)=>{s.loading=false;s.data=a.payload;}).addCase(fetchCart.rejected,(s,a)=>{s.loading=false;s.error=a.error.message||'Cart request failed';}).addCase(addCart.fulfilled,(s,a)=>{s.data=a.payload;}).addCase(updateCart.fulfilled,(s,a)=>{s.data=a.payload;}).addCase(removeCart.fulfilled,(s,a)=>{s.data=a.payload;})});
+export default slice.reducer;
